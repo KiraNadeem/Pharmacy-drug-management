@@ -1,0 +1,428 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pharmacy Management System</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<div id="auth-modal" class="modal">
+    <div class="modal-content" style="max-width:440px">
+        
+        <div id="login-form" class="auth-form active">
+            <div class="modal-header">
+                <h2>Pharmacy Login</h2>
+                <p>Secure Staff Access</p>
+            </div>
+            <div class="modal-body">
+                <div id="login-error" class="alert alert-danger" style="display:none"></div>
+                <input type="email" id="login-email" placeholder="Email Address" class="form-input">
+                <div style="position:relative">
+                    <input type="password" id="login-password" placeholder="Password" class="form-input" style="padding-right:44px">
+                    <span onclick="togglePassword('login-password',this)" class="eye-toggle"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg></span>
+                </div>
+                <button onclick="login()" class="btn-primary btn-block">Login</button>
+                <div class="auth-links">
+                    <a href="#" onclick="showForgotPassword()">Forgot password?</a>
+                </div>
+                <div class="demo-credentials">
+                    <p><strong>Demo:</strong> admin@pharmacy.com / admin123</p>
+                </div>
+            </div>
+        </div>
+        
+        
+        <div id="forgot-form" class="auth-form" style="display:none">
+            <div class="modal-header"><h2>Reset Password</h2></div>
+            <div class="modal-body">
+                <div id="forgot-error" class="alert alert-danger" style="display:none"></div>
+                <div id="forgot-success" class="alert alert-success" style="display:none"></div>
+                <input type="email" id="forgot-email" placeholder="Registered Email" class="form-input">
+                <button onclick="sendResetLink()" class="btn-warning btn-block">Send Reset Link</button>
+                <div class="auth-links"><a href="#" onclick="showLogin()">← Back to Login</a></div>
+            </div>
+        </div>
+        
+        <div id="reset-form" class="auth-form" style="display:none">
+            <div class="modal-header"><h2>🔑 New Password</h2></div>
+            <div class="modal-body">
+                <div id="reset-error" class="alert alert-danger" style="display:none"></div>
+                <div style="position:relative">
+                    <input type="password" id="reset-new-password" placeholder="New Password *" class="form-input" style="padding-right:44px">
+                    <span onclick="togglePassword('reset-new-password',this)" class="eye-toggle"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg></span>
+                </div>
+                <div style="position:relative">
+                    <input type="password" id="reset-confirm-password" placeholder="Confirm *" class="form-input" style="padding-right:44px">
+                    <span onclick="togglePassword('reset-confirm-password',this)" class="eye-toggle"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg></span>
+                </div>
+                <input type="hidden" id="reset-email" value="">
+                <button onclick="resetPassword()" class="btn-primary btn-block">Update Password</button>
+                <div class="auth-links"><a href="#" onclick="showLogin()">← Back to Login</a></div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div id="app" style="display:none">
+<header>
+    <div class="header-content">
+        <div><h1>ZenPharma</h1><p class="subtitle">Pharmacy Management System</p></div>
+        <div class="user-info">
+            <span id="current-user-name">Staff</span>
+            <span id="current-user-role" class="role-badge">Role</span>
+            <button onclick="logout()" class="btn-logout">Logout</button>
+        </div>
+    </div>
+    <nav id="main-nav"></nav>
+</header>
+
+<main>
+
+<section id="tab-dashboard" class="tab active">
+    <div class="stats-grid">
+        <div class="stat-card blue"><div class="stat-icon"></div><div class="stat-info"><p class="stat-label">Total Drugs</p><h3 class="stat-value" id="stat-drugs">—</h3></div></div>
+        <div class="stat-card green"><div class="stat-icon"></div><div class="stat-info"><p class="stat-label">Customers</p><h3 class="stat-value" id="stat-customers">—</h3></div></div>
+        <div class="stat-card purple"><div class="stat-icon"></div><div class="stat-info"><p class="stat-label">Staff</p><h3 class="stat-value" id="stat-staff">—</h3></div></div>
+        <div class="stat-card orange"><div class="stat-icon"></div><div class="stat-info"><p class="stat-label">Sales Today</p><h3 class="stat-value" id="stat-sales-today">—</h3></div></div>
+        <div class="stat-card teal"><div class="stat-icon"></div><div class="stat-info"><p class="stat-label">Revenue Today</p><h3 class="stat-value" id="stat-revenue-today">—</h3></div></div>
+        <div class="stat-card blue"><div class="stat-icon"></div><div class="stat-info"><p class="stat-label">Total Revenue</p><h3 class="stat-value" id="stat-total-revenue">—</h3></div></div>
+        <div class="stat-card green"><div class="stat-icon"></div><div class="stat-info"><p class="stat-label">Total Profit</p><h3 class="stat-value" id="stat-total-profit">—</h3></div></div>
+        <div class="stat-card red"><div class="stat-icon"></div><div class="stat-info"><p class="stat-label">Low Stock</p><h3 class="stat-value" id="stat-low-stock">—</h3></div></div>
+        <div class="stat-card orange"><div class="stat-icon"></div><div class="stat-info"><p class="stat-label">Expiring Soon</p><h3 class="stat-value" id="stat-expiring">—</h3></div></div>
+    </div>
+    <div class="dashboard-row">
+        <div class="card"><h2>Recent Sales</h2><div id="dashboard-recent-sales"></div></div>
+        <div class="card"><h2>Low Stock</h2><div id="dashboard-low-stock"></div></div>
+    </div>
+    <div class="dashboard-row">
+        <div class="card"><h2>Expiring Batches (30d)</h2><div id="dashboard-expiring-batches"></div></div>
+    </div>
+    <div class="chart-grid-2">
+        <div class="card"><h2>Stock Levels</h2><canvas id="dashStockBar"></canvas></div>
+        <div class="card"><h2>Drug Types</h2><canvas id="dashDrugTypePie"></canvas></div>
+    </div>
+    <div class="chart-grid-2">
+        <div class="card"><h2>Revenue vs Profit Trend</h2><canvas id="dashRevenueLine"></canvas></div>
+        <div class="card"><h2>Stock Status</h2><canvas id="dashStockStatusPie"></canvas></div>
+    </div>
+</section>
+
+<section id="tab-drugs" class="tab">
+    <div class="card">
+        <h2>Drug Catalog</h2>
+        <div class="search-bar">
+            <input type="text" id="drug-search" placeholder="Search by name, barcode, type..." onkeyup="filterDrugs()">
+            <button onclick="loadDrugs()" class="btn-sm">Refresh</button>
+            <button onclick="loadArchivedDrugs()" class="btn-sm">Archived</button>
+        </div>
+        <div id="drug-list"></div>
+    </div>
+    <div class="card">
+        <h2>Archived Drugs</h2>
+        <div id="archived-drug-list"><p class="text-muted">No archived drugs loaded. Click Archived to view.</p></div>
+    </div>
+    <div class="chart-grid-3">
+        <div class="card"><h2>Types</h2><canvas id="drugTypePie"></canvas></div>
+        <div class="card"><h2>Price Ranges</h2><canvas id="drugPriceBar"></canvas></div>
+        <div class="card"><h2>Stock Status</h2><canvas id="drugStockPie"></canvas></div>
+    </div>
+    <div class="card">
+        <h2>Add Drug</h2>
+        <div class="form-grid">
+            <input id="d-name" placeholder="Drug Name *">
+            <input id="d-barcode" placeholder="Barcode">
+            <select id="d-type"><option value="">Type</option><option>Tablet</option><option>Capsule</option><option>Syrup</option><option>Injection</option><option>Cream</option><option>Drops</option><option>Inhaler</option></select>
+            <input id="d-dose" placeholder="Dose (e.g. 500mg)">
+            <input id="d-cost" placeholder="Cost Price (PKR)" type="number" step="0.01">
+            <input id="d-sell" placeholder="Selling Price (PKR) *" type="number" step="0.01">
+            <input id="d-reorder" placeholder="Reorder Level" type="number" value="10">
+            <input id="d-shelf" placeholder="Shelf Location">
+            <input id="d-stock" placeholder="Opening Stock" type="number" value="0">
+            <textarea id="d-desc" placeholder="Description" rows="2"></textarea>
+        </div>
+        <button class="btn-success" onclick="addDrug()">➕ Add Drug</button>
+        <p id="drug-status" class="status-msg"></p>
+    </div>
+    <div class="card">
+        <h2>✏️ Update Drug</h2>
+        <div class="form-grid">
+            <input id="u-id" placeholder="Drug ID *" type="number">
+            <input id="u-name" placeholder="New Name">
+            <input id="u-barcode" placeholder="New Barcode">
+            <select id="u-type"><option value="">Type</option><option>Tablet</option><option>Capsule</option><option>Syrup</option><option>Injection</option><option>Cream</option><option>Drops</option><option>Inhaler</option></select>
+            <input id="u-dose" placeholder="New Dose">
+            <input id="u-cost" placeholder="New Cost Price" type="number" step="0.01">
+            <input id="u-sell" placeholder="New Selling Price" type="number" step="0.01">
+            <input id="u-reorder" placeholder="New Reorder Level" type="number">
+        </div>
+        <button class="btn-warning" onclick="updateDrug()">✏️ Update</button>
+        <p id="update-status" class="status-msg"></p>
+    </div>
+    <div class="card">
+        <h2>Archive Drug</h2>
+        <div class="form-grid"><input id="del-id" placeholder="Drug ID *" type="number"></div>
+        <button class="btn-danger" onclick="deleteDrug()">🗄️ Archive</button>
+        <p id="delete-status" class="status-msg"></p>
+    </div>
+</section>
+
+<section id="tab-inventory" class="tab">
+    <div class="card">
+        <h2>Stock Levels</h2>
+        <div class="search-bar">
+            <input type="text" id="inventory-search" placeholder="Search..." onkeyup="filterInventory()">
+            <button onclick="loadInventory()" class="btn-sm">Refresh</button>
+        </div>
+        <div id="inventory-list"></div>
+    </div>
+    <div class="chart-grid-3">
+        <div class="card"><h2>Stock Chart</h2><canvas id="invStockBar"></canvas></div>
+        <div class="card"><h2>Stock Status</h2><canvas id="invLowPie"></canvas></div>
+        <div class="card"><h2>Stock vs Reorder</h2><canvas id="invReorderBar"></canvas></div>
+    </div>
+</section>
+
+<section id="tab-customers" class="tab">
+    <div class="card">
+        <h2>Customer Directory</h2>
+        <div class="search-bar">
+            <input type="text" id="customer-search" placeholder="Search..." onkeyup="filterCustomers()">
+            <button onclick="loadCustomers()" class="btn-sm">Refresh</button>
+        </div>
+        <div id="customer-list"></div>
+    </div>
+    <div class="card">
+        <h2>Register Customer</h2>
+        <div class="form-grid">
+            <input id="c-name" placeholder="Full Name *">
+            <input id="c-phone" placeholder="Phone (7-15 digits)">
+            <input id="c-email" placeholder="Email">
+            <textarea id="c-address" placeholder="Address" rows="2"></textarea>
+        </div>
+        <button class="btn-success" onclick="addCustomer()">Register</button>
+        <p id="customer-status" class="status-msg"></p>
+    </div>
+    <div class="card">
+        <h2>✏️ Update Customer</h2>
+        <div class="form-grid">
+            <input id="cu-id" placeholder="Customer ID *" type="number">
+            <input id="cu-name" placeholder="New Name">
+            <input id="cu-phone" placeholder="New Phone (7-15 digits)">
+            <input id="cu-email" placeholder="New Email">
+            <textarea id="cu-address" placeholder="New Address" rows="2"></textarea>
+        </div>
+        <button class="btn-warning" onclick="updateCustomer()">✏️ Update</button>
+        <p id="customer-update-status" class="status-msg"></p>
+    </div>
+</section>
+
+<section id="tab-prescriptions" class="tab">
+    <div class="card">
+        <h2>📋 Prescriptions</h2>
+        <div class="search-bar">
+            <select id="prescription-filter" onchange="loadPrescriptions()">
+                <option value="all">All</option><option value="pending">Pending</option><option value="dispensed">Dispensed</option><option value="expired">Expired</option>
+            </select>
+            <button onclick="loadPrescriptions()" class="btn-sm">Refresh</button>
+        </div>
+        <div id="prescription-list"></div>
+    </div>
+    <div class="chart-grid-2">
+        <div class="card"><h2>Status Distribution</h2><canvas id="prescStatusPie"></canvas></div>
+    </div>
+    <div class="card">
+        <h2>New Prescription</h2>
+        <div class="form-grid">
+            <select id="p-customer"><option value="">Customer *</option></select>
+            <select id="p-doctor"><option value="">Doctor *</option></select>
+            <input id="p-date" type="date">
+            <textarea id="p-notes" placeholder="Notes" rows="3"></textarea>
+        </div>
+        <button class="btn-success" onclick="addPrescription()">Add</button>
+        <p id="prescription-status" class="status-msg"></p>
+    </div>
+    <div class="card">
+        <h2>Update Status</h2>
+        <div class="form-grid">
+            <input id="p-update-id" placeholder="Prescription ID *" type="number">
+            <select id="p-update-status"><option value="pending">Pending</option><option value="dispensed">Dispensed</option><option value="expired">Expired</option></select>
+        </div>
+        <button class="btn-warning" onclick="updatePrescriptionStatus()">Update</button>
+        <p id="prescription-update-status" class="status-msg"></p>
+    </div>
+</section>
+
+<section id="tab-sales" class="tab">
+    <div class="card">
+        <h2>Sale History</h2>
+        <div class="search-bar">
+            <input type="date" id="sale-date-filter" onchange="loadSales()">
+            <button onclick="loadSales()" class="btn-sm">Refresh</button>
+        </div>
+        <div id="sale-list"></div>
+    </div>
+    <div class="chart-grid-3">
+        <div class="card"><h2>Daily Revenue & Profit</h2><canvas id="salesDailyBar"></canvas></div>
+        <div class="card"><h2>Rx vs OTC Sales</h2><canvas id="salesPayPie"></canvas></div>
+        <div class="card"><h2>Top Customers</h2><canvas id="salesTopBar"></canvas></div>
+    </div>
+    <div class="card">
+        <h2>Point of Sale</h2>
+        <div class="pos-layout">
+            <div class="pos-items">
+                <h3>Cart</h3>
+                <div id="pos-cart"><p class="text-muted">Cart is empty.</p></div>
+                <div class="pos-total">
+                    <strong>Total: PKR <span id="pos-total">0.00</span></strong>
+                    <button class="btn-success" onclick="processSale()">Process Sale</button>
+                </div>
+            </div>
+            <div class="pos-add">
+                <h3>Add Item</h3>
+                <select id="pos-drug" onchange="updatePosPrice()"><option value="">Select Drug *</option></select>
+                <input type="number" id="pos-quantity" placeholder="Qty" value="1" min="1">
+                <input type="number" id="pos-price" placeholder="Unit Price" step="0.01" readonly>
+                <input type="number" id="pos-discount" placeholder="Discount (PKR)" value="0" step="0.01">
+                <select id="pos-payment"><option value="cash">Cash</option><option value="card">Card</option><option value="insurance">Insurance</option></select>
+                <select id="pos-customer"><option value="">Walk-in</option></select>
+                <button onclick="addToCart()" class="btn-primary">➕ Add to Cart</button>
+            </div>
+        </div>
+        <p id="sale-status" class="status-msg"></p>
+    </div>
+</section>
+
+<section id="tab-purchases" class="tab">
+    <div class="card">
+        <h2>Purchase Orders</h2>
+        <button onclick="loadPurchaseOrders()" class="btn-sm">Refresh</button>
+        <div id="purchase-list"></div>
+    </div>
+    <div class="card">
+        <h2>Receive / Update Order</h2>
+        <div class="form-grid">
+            <input id="po-update-id" placeholder="Order ID *" type="number">
+            <select id="po-delivery-status"><option value="pending">Pending</option><option value="shipped">Shipped</option><option value="delivered">Delivered</option><option value="cancelled">Cancelled</option></select>
+            <select id="po-payment-status"><option value="pending">Pending</option><option value="paid">Paid</option><option value="cancelled">Cancelled</option></select>
+        </div>
+        <button onclick="updatePurchaseOrderStatus()" class="btn-warning">Update Order</button>
+    </div>
+    <div class="chart-grid-2">
+        <div class="card"><h2>Delivery Status</h2><canvas id="poDelPie"></canvas></div>
+        <div class="card"><h2>Orders per Supplier</h2><canvas id="poSupplierBar"></canvas></div>
+    </div>
+    <div class="card">
+        <h2>Create Purchase Order</h2>
+        <div class="form-grid">
+            <select id="po-supplier"><option value="">Supplier *</option></select>
+            <select id="po-drug"><option value="">Select Drug *</option></select>
+            <input type="number" id="po-quantity" placeholder="Quantity *">
+            <input type="number" id="po-unit-price" placeholder="Unit Price (PKR) *" step="0.01">
+            <input type="date" id="po-expiry">
+            <input type="text" id="po-batch" placeholder="Batch Number">
+        </div>
+        <button onclick="addToPurchaseOrder()" class="btn-primary">Add Item</button>
+        <div id="po-items-list"></div>
+        <button onclick="submitPurchaseOrder()" class="btn-success" style="margin-top:16px">Submit Order</button>
+        <p id="po-status" class="status-msg"></p>
+    </div>
+</section>
+
+<section id="tab-batches" class="tab">
+    <div class="card">
+        <h2>Batch Tracking</h2>
+        <div class="search-bar">
+            <input type="text" id="batch-search" placeholder="Search..." onkeyup="filterBatches()">
+            <button onclick="loadBatches()" class="btn-sm">Refresh</button>
+        </div>
+        <div id="batch-list"></div>
+    </div>
+    <div class="chart-grid-2">
+        <div class="card"><h2>Expiry Timeline</h2><canvas id="batchExpiryPie"></canvas></div>
+    </div>
+</section>
+
+<section id="tab-suppliers" class="tab">
+    <div class="card">
+        <h2>Supplier Directory</h2>
+        <button onclick="loadSuppliers()" class="btn-sm">Refresh</button>
+        <div id="supplier-list"></div>
+    </div>
+    <div class="card">
+        <h2>Add Supplier</h2>
+        <div class="form-grid">
+            <input id="sup-company" placeholder="Company Name *">
+            <input id="sup-contact" placeholder="Contact Person">
+            <input id="sup-phone" placeholder="Phone">
+            <input id="sup-email" placeholder="Email">
+            <input id="sup-license" placeholder="License Number">
+            <textarea id="sup-address" placeholder="Address" rows="2"></textarea>
+        </div>
+        <button class="btn-success" onclick="addSupplier()">Add Supplier</button>
+        <p id="supplier-status" class="status-msg"></p>
+    </div>
+</section>
+
+<section id="tab-staff" class="tab">
+    <div class="card">
+        <h2>Staff Directory</h2>
+        <button onclick="loadStaff()" class="btn-sm">Refresh</button>
+        <div id="staff-list"></div>
+    </div>
+    <div class="chart-grid-2">
+        <div class="card"><h2>Role Distribution</h2><canvas id="staffRolePie"></canvas></div>
+    </div>
+    <div class="card">
+        <h2>Add Staff</h2>
+        <div class="form-grid">
+            <input id="staff-name" placeholder="Full Name *">
+            <select id="staff-role"><option value="pharmacist">Pharmacist</option><option value="manager">Manager</option><option value="cashier">Cashier</option><option value="technician">Technician</option><option value="doctor">Doctor</option></select>
+            <input id="staff-phone" placeholder="Phone">
+            <input id="staff-email" placeholder="Email *">
+            <div style="position:relative">
+                <input id="staff-password" placeholder="Password *" type="password" style="padding-right:44px">
+                <span onclick="togglePassword('staff-password',this)" class="eye-toggle"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg></span>
+            </div>
+            <input id="staff-dob" type="date">
+            <textarea id="staff-address" placeholder="Address" rows="2"></textarea>
+        </div>
+        <button class="btn-success" onclick="addStaff()">Add Staff</button>
+        <p id="staff-status" class="status-msg"></p>
+    </div>
+</section>
+
+<section id="tab-reports" class="tab">
+    <div class="card">
+        <h2>Sales Report</h2>
+        <div class="form-grid">
+            <input type="date" id="report-start-date">
+            <input type="date" id="report-end-date">
+        </div>
+        <button onclick="generateSalesReport()" class="btn-primary">Generate</button>
+        <div id="sales-report"></div>
+    </div>
+    <div class="card">
+        <h2>Inventory Report</h2>
+        <button onclick="generateInventoryReport()" class="btn-primary">Generate</button>
+        <div id="inventory-report"></div>
+    </div>
+    <div class="card">
+        <h2>Profit & Loss</h2>
+        <div class="form-grid">
+            <input type="date" id="pl-start-date">
+            <input type="date" id="pl-end-date">
+        </div>
+        <button onclick="generateProfitLoss()" class="btn-primary">Generate</button>
+        <div id="pl-report"></div>
+    </div>
+</section>
+
+</main>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
