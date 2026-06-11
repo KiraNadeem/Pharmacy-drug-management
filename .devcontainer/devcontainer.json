@@ -1,0 +1,30 @@
+{
+  "name": "Node.js & Neon DB Workspace",
+  "dockerComposeFile": "docker-compose.yml",
+  "service": "app",
+  "workspaceFolder": "/workspace",
+  "features": {
+    "ghcr.io/devcontainers/features/node:1": {
+      "version": "lts"
+    }
+  },
+  "customizations": {
+    "vscode": {
+      "extensions": [
+        "dbaeumer.vscode-eslint",
+        "esbenp.prettier-vscode"
+      ]
+    }
+  },
+  "forwardPorts": [5001, 5050],
+  "portsAttributes": {
+    "5050": {
+      "label": "pgAdmin 4 Web UI",
+      "onAutoForward": "silent"
+    },
+    "5001": {
+      "label": "Node.js Application"
+    }
+  },
+  "postCreateCommand": "npm install"
+}

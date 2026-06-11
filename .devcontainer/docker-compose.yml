@@ -1,0 +1,23 @@
+version: '3.8'
+
+services:
+  # This is your VS Code terminal and coding environment
+  app:
+    image: mcr.microsoft.com/devcontainers/base:ubuntu
+    volumes:
+      - ..:/workspace:cached
+    command: sleep infinity
+
+  # This runs pgAdmin 4 as a web service alongside your app
+  pgadmin:
+    image: dpage/pgadmin4
+    restart: unless-stopped
+    environment:
+      PGADMIN_DEFAULT_EMAIL: admin@codespace.local
+      PGADMIN_DEFAULT_PASSWORD: codespacepassword123
+      PGADMIN_LISTEN_PORT: 5050
+      # Critical for GitHub's web security proxy to let pgAdmin load:
+      PGADMIN_CONFIG_PROXY_X_HOST_COUNT: 1
+      PGADMIN_CONFIG_PROXY_X_PREFIX_COUNT: 1
+    ports:
+      - "5050:5050"
