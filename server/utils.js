@@ -4,10 +4,4 @@ async function exists(pool, table, idCol, id) {
     return res.rows.length > 0;
 }
 
-function toNumber(v, fallback = null) {
-    if (v === undefined || v === null) return fallback;
-    const n = Number(v);
-    return Number.isFinite(n) ? n : fallback;
-}
-
-module.exports = { exists, toNumber };
+module.exports = { exists };

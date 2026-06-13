@@ -10,16 +10,6 @@ router.get('/me', requireAuth, async (req, res) => {
     res.json({ staff: req.user });
 });
 
-router.get('/doctors', requireAuth, requireRoles('manager', 'pharmacist', 'doctor'), async (req, res) => {
-    try {
-        const result = await pool.query(
-            `SELECT staff_id, name FROM staff WHERE role = 'doctor' ORDER BY name`
-        );
-        res.json(result.rows);
-    } catch (err) {
-        res.status(500).json({ error: err.message });
-    }
-});
 
 router.get('/', requireAuth, requireRoles('manager'), async (req, res) => {
     try {
@@ -33,7 +23,7 @@ router.get('/', requireAuth, requireRoles('manager'), async (req, res) => {
 });
 
 // These named routes MUST be above /:id
-router.get('/check-email', async (req, res) => {
+router.get('/check-email', requireAuth, async (req, res) => {
     try {
         const { email } = req.query;
         if (!email) {
@@ -53,10 +43,8 @@ router.get('/check-email', async (req, res) => {
 
 router.post('/login', async (req, res) => {
     try {
-        console.log('POST /api/staff/login body:', req.body);
         const { email, password } = req.body;
         if (!email || !password) {
-            console.log('Login validation failed: missing email or password');
             return res.status(400).json({ error: 'Email and password required' });
         }
         const result = await pool.query(
@@ -68,7 +56,6 @@ router.post('/login', async (req, res) => {
         const staff = result.rows[0];
         const isValid = await bcrypt.compare(password, staff.password_hash);
         if (!isValid) {
-            console.log('Login failed: invalid credentials for', email);
             return res.status(401).json({ error: 'Invalid credentials' });
         }
         await pool.query(
@@ -84,7 +71,6 @@ router.post('/login', async (req, res) => {
                 email: staff.email
             }
         };
-        console.log('Login success for', email);
         res.json(payload);
     } catch (err) {
         console.error('Login route error:', err && err.stack ? err.stack : err);
@@ -156,8 +142,8 @@ router.post('/', requireAuth, requireRoles('manager'), async (req, res) => {
             `INSERT INTO staff (name, role, phone, address, email, dob, password_hash)
              VALUES ($1, $2, $3, $4, $5, $6, $7)
              RETURNING staff_id, name, role, email`,
-            [name, cleanRole, phone || null, address || null,
-             email, dob || null, password_hash]
+            [cleanName, cleanRole, cleanPhone, cleanAddress,
+             cleanEmail, cleanDob || null, password_hash]
         );
         res.status(201).json({ message: 'Staff created', staff: result.rows[0] });
     } catch (err) {

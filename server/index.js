@@ -1,18 +1,12 @@
 require('dotenv').config();
 const express = require('express');
-const cors = require('cors');
 const path = require('path');
 
 const app = express();
 
 app.use(express.json());
-app.use(cors());
-// Explicitly handle CORS preflight for all routes (use '/*' to avoid path-to-regexp issue)
-// Simple request logger for debugging (prints method and path)
-app.use((req, res, next) => {
-    console.log(new Date().toISOString(), req.method, req.originalUrl);
-    next();
-});
+
+
 app.use(express.static(path.join(__dirname, '../public')));
 
 // API Routes - MUST come BEFORE the catch-all route
@@ -29,15 +23,19 @@ app.use('/api/inbox', require('./routes/inbox'));
 app.use('/api/login-log', require('./routes/loginLog'));
 app.use('/api/dashboard', require('./routes/dashboard'));
 app.use('/api/companies', require('./routes/companies'));
+app.use('/api/reports', require('./routes/reports'));
+app.use('/api/doctors', require('./routes/doctors'));
 
-// Health check route (optional but helpful)
+// Health check route
 app.get('/health', (req, res) => {
     res.json({ status: 'OK', timestamp: new Date().toISOString() });
 });
 
+// Serve main HTML file
 app.get('/', (req, res) => {
     res.sendFile(path.join(__dirname, '../public/index.html'));
 });
+
 // Error handling middleware (should be last)
 app.use((err, req, res, next) => {
     console.error('Server error:', err && err.stack ? err.stack : err);
@@ -57,11 +55,5 @@ process.on('unhandledRejection', (reason) => {
 
 const PORT = process.env.PORT || 5000;
 app.listen(PORT, () => {
-    console.log(`🚀 Server running on http://localhost:${PORT}`);
-    console.log(`📋 Available endpoints:`);
-    console.log(`   - POST http://localhost:${PORT}/api/staff/login`);
-    console.log(`   - GET  http://localhost:${PORT}/api/drugs`);
-    console.log(`   - GET  http://localhost:${PORT}/api/customers`);
-    console.log(`   - GET  http://localhost:${PORT}/api/inventory`);
-    console.log(`   - GET  http://localhost:${PORT}/health`);
+    console.log(`Server running on port ${PORT}`);
 });

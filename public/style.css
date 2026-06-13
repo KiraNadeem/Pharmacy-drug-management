@@ -31,8 +31,7 @@ body {
 .btn-block { width:100%; padding:11px; font-size:15px; font-weight:600; }
 .auth-links { display:flex; justify-content:space-between; margin-top:14px; padding-top:14px; border-top:1px solid #eee; }
 .auth-links a { color:#1565c0; text-decoration:none; font-size:13px; }
-.demo-credentials { margin-top:16px; padding:10px; background:#f8f9fa; border-radius:8px; font-size:12px; color:#666; }
-.demo-credentials strong { color:#1565c0; }
+
 
 .eye-toggle { position:absolute; right:14px; top:50%; transform:translateY(-50%); cursor:pointer; opacity:.6; display:flex; align-items:center; }
 .eye-toggle:hover { opacity:1; }
@@ -109,7 +108,6 @@ tr:hover td { background:#fafbfc; }
 .stat-card.orange { border-color:#e65100; }
 .stat-card.red { border-color:#c62828; }
 .stat-card.teal { border-color:#00897b; }
-.stat-icon { font-size:28px; }
 .stat-label { font-size:12px; color:#888; margin-bottom:2px; }
 .stat-value { font-size:22px; font-weight:700; color:#1a2a3a; }
 
@@ -144,3 +142,73 @@ canvas { max-height:350px; width:100% !important; }
     .header-content { flex-direction: column; align-items: flex-start; }
     nav { overflow-x: auto; flex-wrap: nowrap; padding-bottom: 4px; }
 }
+
+.status-badge {
+    display: inline-block;
+    padding: 4px 8px;
+    border-radius: 4px;
+    font-size: 12px;
+    font-weight: 500;
+}
+
+.status-badge.success { background: #4caf50; color: white; }
+.status-badge.danger { background: #f44336; color: white; }
+.status-badge.warning { background: #ff9800; color: white; }
+
+.role-badge {
+    display: inline-block;
+    padding: 2px 8px;
+    border-radius: 12px;
+    background: rgba(0,0,0,0.25);
+    color: #fff;
+    font-size: 11px;
+    font-weight: 500;
+}
+
+.btn-sm {
+    padding: 4px 8px;
+    font-size: 12px;
+}
+
+.form-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+    gap: 10px;
+    margin-bottom: 15px;
+}
+
+.data-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 10px;
+}
+
+.data-table th,
+.data-table td {
+    border: 1px solid #ddd;
+    padding: 8px;
+    text-align: left;
+}
+
+.data-table th {
+    background: #f5f5f5;
+    font-weight: 600;
+}
+
+.total-row {
+    background: #f0f0f0;
+    font-weight: bold;
+}
+
+.text-muted {
+    color: #999;
+    font-style: italic;
+}
+
+.status-msg {
+    margin-top: 10px;
+    font-size: 14px;
+}
+
+.manager-only { display: none; }
+.role-manager .manager-only { display: block; }

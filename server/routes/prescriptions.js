@@ -9,7 +9,7 @@ router.use(requireRoles('manager', 'pharmacist', 'doctor'));
 async function resolveDoctor(doctor_id, doctor_name) {
     if (doctor_id) {
         const result = await pool.query(
-            `SELECT staff_id, name FROM staff WHERE staff_id = $1`,
+            `SELECT doctor_id, name FROM doctor WHERE doctor_id = $1`,
             [doctor_id]
         );
         return result.rows.length ? result.rows[0] : null;
@@ -17,7 +17,7 @@ async function resolveDoctor(doctor_id, doctor_name) {
 
     if (!doctor_name || !doctor_name.trim()) return null;
     const result = await pool.query(
-        `SELECT staff_id, name FROM staff WHERE LOWER(name) = LOWER($1) LIMIT 1`,
+        `SELECT doctor_id, name FROM doctor WHERE LOWER(name) = LOWER($1) LIMIT 1`,
         [doctor_name.trim()]
     );
     return result.rows.length ? result.rows[0] : null;
@@ -34,7 +34,7 @@ router.get('/', async (req, res) => {
             FROM prescription p
             JOIN customer c ON p.customer_id = c.customer_id
             LEFT JOIN staff s ON p.staff_id = s.staff_id
-            LEFT JOIN staff d ON p.doctor_id = d.staff_id
+            LEFT JOIN doctor d ON p.doctor_id = d.doctor_id
             ORDER BY p.date DESC
         `);
         res.json(result.rows);
@@ -52,7 +52,7 @@ router.get('/:id', async (req, res) => {
             FROM prescription p
             JOIN customer c ON p.customer_id = c.customer_id
             LEFT JOIN staff s ON p.staff_id = s.staff_id
-            LEFT JOIN staff d ON p.doctor_id = d.staff_id
+            LEFT JOIN doctor d ON p.doctor_id = d.doctor_id
             WHERE p.prescription_id = $1
         `, [req.params.id]);
         if (result.rows.length === 0) {
@@ -86,7 +86,7 @@ router.post('/', async (req, res) => {
         } else if (doctor_name) {
             const found = await resolveDoctor(null, doctor_name);
             if (found) doctor = found;
-            else doctor = { staff_id: null, name: doctor_name.trim() };
+            else doctor = { doctor_id: null, name: doctor_name.trim() };
         }
 
         // Validate date is not more than 4-digit year
@@ -100,7 +100,7 @@ router.post('/', async (req, res) => {
         const result = await pool.query(
             `INSERT INTO prescription (customer_id, doctor_id, doctor_name, staff_id, notes, date, status)
              VALUES ($1,$2,$3,$4,$5,$6,$7) RETURNING *`,
-            [customer_id, doctor.staff_id || null, doctor.name || null, req.user.staff_id, cleanNotes, finalDate || new Date(), status || 'pending']
+            [customer_id, doctor.doctor_id || null, doctor.name || null, req.user.staff_id, cleanNotes, finalDate || new Date(), status || 'pending']
         );
         res.status(201).json(result.rows[0]);
     } catch (err) {

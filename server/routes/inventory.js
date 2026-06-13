@@ -37,11 +37,12 @@ router.get('/', async (req, res) => {
 router.get('/chart/stock', async (req, res) => {
     try {
         const result = await pool.query(`
-            SELECT 
+            SELECT
                 d.name AS drug_name,
                 i.quantity AS stock_quantity
             FROM inventory i
             JOIN drug d ON i.drug_id = d.drug_id
+            WHERE COALESCE(d.is_active, true) = true
             ORDER BY i.quantity DESC
         `);
         res.json(result.rows);

@@ -44,13 +44,19 @@ router.post('/', async (req, res) => {
 
 router.patch('/:id/read', async (req, res) => {
     try {
+        const msg = await pool.query(
+            `SELECT receiver_id FROM inbox WHERE message_id=$1`, [req.params.id]
+        );
+        if (msg.rows.length === 0) {
+            return res.status(404).json({ error: 'Message not found' });
+        }
+        if (req.user.role !== 'manager' && Number(msg.rows[0].receiver_id) !== Number(req.user.staff_id)) {
+            return res.status(403).json({ error: 'You can only mark your own messages as read' });
+        }
         const result = await pool.query(
             `UPDATE inbox SET is_read=true WHERE message_id=$1 RETURNING *`,
             [req.params.id]
         );
-        if (result.rows.length === 0) {
-            return res.status(404).json({ error: 'Message not found' });
-        }
         res.json(result.rows[0]);
     } catch (err) {
         res.status(500).json({ error: err.message });

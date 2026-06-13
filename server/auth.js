@@ -1,7 +1,7 @@
 const jwt = require('jsonwebtoken');
 
 const TOKEN_TTL = '12h';
-const TOKEN_SECRET = process.env.SESSION_SECRET || process.env.DB_PASSWORD || 'dev-session-secret';
+const TOKEN_SECRET = process.env.SESSION_SECRET || 'dev-session-secret';
 
 const ROLE_TABS = {
     manager: ['dashboard', 'drugs', 'inventory', 'customers', 'prescriptions', 'sales', 'purchases', 'batches', 'suppliers', 'staff', 'reports'],
@@ -60,15 +60,9 @@ function requireRoles(...roles) {
     };
 }
 
-function canAccessTab(role, tab) {
-    return (ROLE_TABS[normalizeRole(role)] || []).includes(tab);
-}
-
 module.exports = {
-    ROLE_TABS,
     normalizeRole,
     createToken,
     requireAuth,
-    requireRoles,
-    canAccessTab
+    requireRoles
 };

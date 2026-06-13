@@ -27,9 +27,6 @@
                 <div class="auth-links">
                     <a href="#" onclick="showForgotPassword()">Forgot password?</a>
                 </div>
-                <div class="demo-credentials">
-                    <p><strong>Demo:</strong> admin@pharmacy.com / admin123</p>
-                </div>
             </div>
         </div>
         
@@ -46,7 +43,7 @@
         </div>
         
         <div id="reset-form" class="auth-form" style="display:none">
-            <div class="modal-header"><h2>🔑 New Password</h2></div>
+            <div class="modal-header"><h2>New Password</h2></div>
             <div class="modal-body">
                 <div id="reset-error" class="alert alert-danger" style="display:none"></div>
                 <div style="position:relative">
@@ -82,15 +79,15 @@
 
 <section id="tab-dashboard" class="tab active">
     <div class="stats-grid">
-        <div class="stat-card blue"><div class="stat-icon"></div><div class="stat-info"><p class="stat-label">Total Drugs</p><h3 class="stat-value" id="stat-drugs">—</h3></div></div>
-        <div class="stat-card green"><div class="stat-icon"></div><div class="stat-info"><p class="stat-label">Customers</p><h3 class="stat-value" id="stat-customers">—</h3></div></div>
-        <div class="stat-card purple"><div class="stat-icon"></div><div class="stat-info"><p class="stat-label">Staff</p><h3 class="stat-value" id="stat-staff">—</h3></div></div>
-        <div class="stat-card orange"><div class="stat-icon"></div><div class="stat-info"><p class="stat-label">Sales Today</p><h3 class="stat-value" id="stat-sales-today">—</h3></div></div>
-        <div class="stat-card teal"><div class="stat-icon"></div><div class="stat-info"><p class="stat-label">Revenue Today</p><h3 class="stat-value" id="stat-revenue-today">—</h3></div></div>
-        <div class="stat-card blue"><div class="stat-icon"></div><div class="stat-info"><p class="stat-label">Total Revenue</p><h3 class="stat-value" id="stat-total-revenue">—</h3></div></div>
-        <div class="stat-card green"><div class="stat-icon"></div><div class="stat-info"><p class="stat-label">Total Profit</p><h3 class="stat-value" id="stat-total-profit">—</h3></div></div>
-        <div class="stat-card red"><div class="stat-icon"></div><div class="stat-info"><p class="stat-label">Low Stock</p><h3 class="stat-value" id="stat-low-stock">—</h3></div></div>
-        <div class="stat-card orange"><div class="stat-icon"></div><div class="stat-info"><p class="stat-label">Expiring Soon</p><h3 class="stat-value" id="stat-expiring">—</h3></div></div>
+        <div class="stat-card blue"><div class="stat-info"><p class="stat-label">Total Drugs</p><h3 class="stat-value" id="stat-drugs">—</h3></div></div>
+        <div class="stat-card green"><div class="stat-info"><p class="stat-label">Customers</p><h3 class="stat-value" id="stat-customers">—</h3></div></div>
+        <div class="stat-card purple"><div class="stat-info"><p class="stat-label">Staff</p><h3 class="stat-value" id="stat-staff">—</h3></div></div>
+        <div class="stat-card orange"><div class="stat-info"><p class="stat-label">Sales Today</p><h3 class="stat-value" id="stat-sales-today">—</h3></div></div>
+        <div class="stat-card teal"><div class="stat-info"><p class="stat-label">Revenue Today</p><h3 class="stat-value" id="stat-revenue-today">—</h3></div></div>
+        <div class="stat-card blue"><div class="stat-info"><p class="stat-label">Total Revenue</p><h3 class="stat-value" id="stat-total-revenue">—</h3></div></div>
+        <div class="stat-card green"><div class="stat-info"><p class="stat-label">Total Profit</p><h3 class="stat-value" id="stat-total-profit">—</h3></div></div>
+        <div class="stat-card red"><div class="stat-info"><p class="stat-label">Low Stock</p><h3 class="stat-value" id="stat-low-stock">—</h3></div></div>
+        <div class="stat-card orange"><div class="stat-info"><p class="stat-label">Expiring Soon</p><h3 class="stat-value" id="stat-expiring">—</h3></div></div>
     </div>
     <div class="dashboard-row">
         <div class="card"><h2>Recent Sales</h2><div id="dashboard-recent-sales"></div></div>
@@ -135,35 +132,35 @@
             <input id="d-barcode" placeholder="Barcode">
             <select id="d-type"><option value="">Type</option><option>Tablet</option><option>Capsule</option><option>Syrup</option><option>Injection</option><option>Cream</option><option>Drops</option><option>Inhaler</option></select>
             <input id="d-dose" placeholder="Dose (e.g. 500mg)">
-            <input id="d-cost" placeholder="Cost Price (PKR)" type="number" step="0.01">
-            <input id="d-sell" placeholder="Selling Price (PKR) *" type="number" step="0.01">
-            <input id="d-reorder" placeholder="Reorder Level" type="number" value="10">
+            <input id="d-cost" placeholder="Cost Price (PKR)" type="number" step="0.01" min="0">
+            <input id="d-sell" placeholder="Selling Price (PKR) *" type="number" step="0.01" min="0.01">
+            <input id="d-reorder" placeholder="Reorder Level" type="number" value="10" min="0">
             <input id="d-shelf" placeholder="Shelf Location">
-            <input id="d-stock" placeholder="Opening Stock" type="number" value="0">
+            <input id="d-stock" placeholder="Opening Stock" type="number" value="0" min="0">
             <textarea id="d-desc" placeholder="Description" rows="2"></textarea>
         </div>
-        <button class="btn-success" onclick="addDrug()">➕ Add Drug</button>
+        <button class="btn-success" onclick="addDrug()">Add Drug</button>
         <p id="drug-status" class="status-msg"></p>
     </div>
     <div class="card">
-        <h2>✏️ Update Drug</h2>
+        <h2>Update Drug</h2>
         <div class="form-grid">
             <input id="u-id" placeholder="Drug ID *" type="number">
             <input id="u-name" placeholder="New Name">
             <input id="u-barcode" placeholder="New Barcode">
             <select id="u-type"><option value="">Type</option><option>Tablet</option><option>Capsule</option><option>Syrup</option><option>Injection</option><option>Cream</option><option>Drops</option><option>Inhaler</option></select>
             <input id="u-dose" placeholder="New Dose">
-            <input id="u-cost" placeholder="New Cost Price" type="number" step="0.01">
-            <input id="u-sell" placeholder="New Selling Price" type="number" step="0.01">
-            <input id="u-reorder" placeholder="New Reorder Level" type="number">
+            <input id="u-cost" placeholder="New Cost Price" type="number" step="0.01" min="0">
+            <input id="u-sell" placeholder="New Selling Price" type="number" step="0.01" min="0.01">
+            <input id="u-reorder" placeholder="New Reorder Level" type="number" min="0">
         </div>
-        <button class="btn-warning" onclick="updateDrug()">✏️ Update</button>
+        <button class="btn-warning" onclick="updateDrug()">Update</button>
         <p id="update-status" class="status-msg"></p>
     </div>
     <div class="card">
         <h2>Archive Drug</h2>
         <div class="form-grid"><input id="del-id" placeholder="Drug ID *" type="number"></div>
-        <button class="btn-danger" onclick="deleteDrug()">🗄️ Archive</button>
+        <button class="btn-danger" onclick="deleteDrug()">Archive</button>
         <p id="delete-status" class="status-msg"></p>
     </div>
 </section>
@@ -205,7 +202,7 @@
         <p id="customer-status" class="status-msg"></p>
     </div>
     <div class="card">
-        <h2>✏️ Update Customer</h2>
+        <h2>Update Customer</h2>
         <div class="form-grid">
             <input id="cu-id" placeholder="Customer ID *" type="number">
             <input id="cu-name" placeholder="New Name">
@@ -213,14 +210,14 @@
             <input id="cu-email" placeholder="New Email">
             <textarea id="cu-address" placeholder="New Address" rows="2"></textarea>
         </div>
-        <button class="btn-warning" onclick="updateCustomer()">✏️ Update</button>
+        <button class="btn-warning" onclick="updateCustomer()">Update</button>
         <p id="customer-update-status" class="status-msg"></p>
     </div>
 </section>
 
 <section id="tab-prescriptions" class="tab">
     <div class="card">
-        <h2>📋 Prescriptions</h2>
+        <h2>Prescriptions</h2>
         <div class="search-bar">
             <select id="prescription-filter" onchange="loadPrescriptions()">
                 <option value="all">All</option><option value="pending">Pending</option><option value="dispensed">Dispensed</option><option value="expired">Expired</option>
@@ -251,6 +248,22 @@
         </div>
         <button class="btn-warning" onclick="updatePrescriptionStatus()">Update</button>
         <p id="prescription-update-status" class="status-msg"></p>
+    </div>
+    <div class="card">
+        <h2>Registered Doctors</h2>
+        <div id="doctor-list"></div>
+    </div>
+    <div class="card manager-only">
+        <h2>Add Doctor</h2>
+        <div class="form-grid">
+            <input id="doc-name"    placeholder="Full Name *">
+            <input id="doc-spec"    placeholder="Specialization">
+            <input id="doc-license" placeholder="License No.">
+            <input id="doc-phone"   placeholder="Phone">
+            <input id="doc-clinic"  placeholder="Clinic / Hospital">
+        </div>
+        <button class="btn-success" onclick="addDoctor()">Add Doctor</button>
+        <p id="doctor-status" class="status-msg"></p>
     </div>
 </section>
 
@@ -284,10 +297,10 @@
                 <select id="pos-drug" onchange="updatePosPrice()"><option value="">Select Drug *</option></select>
                 <input type="number" id="pos-quantity" placeholder="Qty" value="1" min="1">
                 <input type="number" id="pos-price" placeholder="Unit Price" step="0.01" readonly>
-                <input type="number" id="pos-discount" placeholder="Discount (PKR)" value="0" step="0.01">
+                <input type="number" id="pos-discount" placeholder="Discount (PKR)" value="0" step="0.01" min="0">
                 <select id="pos-payment"><option value="cash">Cash</option><option value="card">Card</option><option value="insurance">Insurance</option></select>
                 <select id="pos-customer"><option value="">Walk-in</option></select>
-                <button onclick="addToCart()" class="btn-primary">➕ Add to Cart</button>
+                <button onclick="addToCart()" class="btn-primary">Add to Cart</button>
             </div>
         </div>
         <p id="sale-status" class="status-msg"></p>
@@ -318,8 +331,8 @@
         <div class="form-grid">
             <select id="po-supplier"><option value="">Supplier *</option></select>
             <select id="po-drug"><option value="">Select Drug *</option></select>
-            <input type="number" id="po-quantity" placeholder="Quantity *">
-            <input type="number" id="po-unit-price" placeholder="Unit Price (PKR) *" step="0.01">
+            <input type="number" id="po-quantity" placeholder="Quantity *" min="1">
+            <input type="number" id="po-unit-price" placeholder="Unit Price (PKR) *" step="0.01" min="0">
             <input type="date" id="po-expiry">
             <input type="text" id="po-batch" placeholder="Batch Number">
         </div>
