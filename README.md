@@ -1,4 +1,4 @@
-# PharmaCare — Pharmacy Management System
+# ZenPharma — Pharmacy Management System
 
 A full-stack web application for managing the day-to-day operations of a pharmacy. Built with Node.js, Express, and PostgreSQL, with a vanilla JavaScript single-page frontend.
 
