@@ -712,7 +712,7 @@ async function addPrescription() {
     const body = {
         customer_id: parseInt(document.getElementById('p-customer')?.value, 10),
         doctor_id:   Number.isFinite(doctorId) ? doctorId : null,
-        doctor_name: doctorName,
+        doctor_name: doctorName?.split(' — ')[0].trim(),
         notes:       document.getElementById('p-notes')?.value.trim(),
         date:        document.getElementById('p-date')?.value || new Date().toISOString().split('T')[0]
     };
@@ -1300,9 +1300,74 @@ async function loadReports() {
     } catch(e) { console.error('Report error:', e); }
 }
 
-function generateSalesReport()     { loadReports(); }
-function generateInventoryReport() { loadReports(); }
-function generateProfitLoss()      { loadReports(); }
+async function generateSalesReport() {
+    const start = document.getElementById('report-start-date')?.value;
+    const end   = document.getElementById('report-end-date')?.value;
+    const el    = document.getElementById('sales-report');
+    if (!start || !end) { if (el) el.innerHTML = '<p class="status-msg error">Please select a start and end date.</p>'; return; }
+    try {
+        const data = await (await authFetch(`${API}/reports/sales?start=${start}&end=${end}`)).json();
+        if (!el) return;
+        el.innerHTML = `
+            <div class="report-summary">
+                <div class="report-stat"><span>Total Sales</span><strong>${data.total_sales}</strong></div>
+                <div class="report-stat"><span>Total Revenue</span><strong>${formatPKR(data.total_revenue)}</strong></div>
+                <div class="report-stat"><span>Total Profit</span><strong>${formatPKR(data.total_profit)}</strong></div>
+                <div class="report-stat"><span>Avg Sale Value</span><strong>${formatPKR(data.total_sales ? data.total_revenue / data.total_sales : 0)}</strong></div>
+            </div>
+            ${data.sales.length ? `<table><thead><tr><th>ID</th><th>Date</th><th>Customer</th><th>Amount</th><th>Profit</th></tr></thead><tbody>
+                ${data.sales.map(s => `<tr>
+                    <td>${s.history_id}</td>
+                    <td>${new Date(s.sale_date).toLocaleDateString()}</td>
+                    <td>${s.customer_name || 'Walk-in'}</td>
+                    <td>${formatPKR(s.total_amount)}</td>
+                    <td>${formatPKR(s.profit)}</td>
+                </tr>`).join('')}
+            </tbody></table>` : '<p class="text-muted">No sales in this date range.</p>'}
+        `;
+    } catch(e) { if (el) el.innerHTML = '<p class="status-msg error">Error loading report.</p>'; }
+}
+
+async function generateInventoryReport() {
+    const el = document.getElementById('inventory-report');
+    try {
+        const data = await (await authFetch(`${API}/reports/inventory`)).json();
+        if (!el) return;
+        el.innerHTML = `
+            <div class="report-summary">
+                <div class="report-stat"><span>Active Drugs</span><strong>${data.total_drugs}</strong></div>
+                <div class="report-stat"><span>Low Stock Items</span><strong>${data.low_stock_count}</strong></div>
+                <div class="report-stat"><span>Out of Stock</span><strong>${data.out_of_stock_count}</strong></div>
+                <div class="report-stat"><span>Total Value</span><strong>${formatPKR(data.total_value)}</strong></div>
+            </div>
+            ${data.low_stock_items.length ? `
+                <h3 style="margin:16px 0 8px;font-size:14px;color:#e65100;">Low Stock Items</h3>
+                <table><thead><tr><th>Drug</th><th>Stock</th><th>Reorder Level</th></tr></thead>
+                <tbody>${data.low_stock_items.map(i => `<tr>
+                    <td>${i.drug_name}</td><td>${i.quantity}</td><td>${i.reorder_level}</td>
+                </tr>`).join('')}</tbody></table>` : ''}
+        `;
+    } catch(e) { if (el) el.innerHTML = '<p class="status-msg error">Error loading report.</p>'; }
+}
+
+async function generateProfitLoss() {
+    const start = document.getElementById('pl-start-date')?.value;
+    const end   = document.getElementById('pl-end-date')?.value;
+    const el    = document.getElementById('pl-report');
+    if (!start || !end) { if (el) el.innerHTML = '<p class="status-msg error">Please select a start and end date.</p>'; return; }
+    try {
+        const data = await (await authFetch(`${API}/reports/profit-loss?start=${start}&end=${end}`)).json();
+        if (!el) return;
+        el.innerHTML = `
+            <div class="report-summary">
+                <div class="report-stat"><span>Revenue</span><strong>${formatPKR(data.total_revenue)}</strong></div>
+                <div class="report-stat"><span>Cost of Goods</span><strong>${formatPKR(data.cogs)}</strong></div>
+                <div class="report-stat"><span>Gross Profit</span><strong>${formatPKR(data.gross_profit)}</strong></div>
+                <div class="report-stat"><span>Margin</span><strong>${data.margin_percent}%</strong></div>
+            </div>
+        `;
+    } catch(e) { if (el) el.innerHTML = '<p class="status-msg error">Error loading report.</p>'; }
+}
 
 // ---- SESSION CHECK ----
 async function checkSession() {

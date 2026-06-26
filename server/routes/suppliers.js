@@ -61,7 +61,6 @@ router.post('/', async (req, res) => {
             }
         }
         if (cleanEmail && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(cleanEmail)) {
-            await client.query('ROLLBACK');
             client.release();
             return res.status(400).json({ error: 'Invalid email format' });
         }
